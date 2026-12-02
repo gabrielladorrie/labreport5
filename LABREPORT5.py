@@ -1,7 +1,7 @@
 
 # =========================================================
 # VISIONAI - INTELLIGENT IMAGE CLASSIFICATION SYSTEM
-# ResNet18 + PyTorch + Streamlit
+# ResNet18 + PyTorch + Streamlit + Altair
 # =========================================================
 
 # ---------------------------------------------------------
@@ -20,6 +20,7 @@ import torch.nn.functional as F
 from torchvision import models
 from PIL import Image
 import pandas as pd
+import altair as alt
 from html import escape
 
 
@@ -42,10 +43,7 @@ DEVICE = torch.device("cpu")
 st.markdown("""
 <style>
 
-/* =====================================================
-   MAIN PAGE - BLACK DEFAULT TEXT
-   ===================================================== */
-
+/* MAIN PAGE */
 .stApp {
     background: #F5F5FC;
     color: #111827 !important;
@@ -57,14 +55,10 @@ st.markdown("""
     padding-bottom: 2rem;
 }
 
-/* Force normal Streamlit text to black */
+/* GENERAL TEXT */
 .stApp p,
 .stApp label,
 .stApp small,
-.stApp [data-testid="stMarkdownContainer"],
-.stApp [data-testid="stMarkdownContainer"] p,
-.stApp [data-testid="stMarkdownContainer"] strong,
-.stApp [data-testid="stMarkdownContainer"] span,
 .stApp h1,
 .stApp h2,
 .stApp h3,
@@ -74,10 +68,7 @@ st.markdown("""
     color: #111827 !important;
 }
 
-/* =====================================================
-   HEADER
-   ===================================================== */
-
+/* HEADER */
 .hero {
     background: linear-gradient(
         120deg,
@@ -85,12 +76,10 @@ st.markdown("""
         #4338CA,
         #7C3AED
     );
-
     padding: 40px 25px;
     border-radius: 24px;
     text-align: center;
     margin-bottom: 30px;
-
     box-shadow: 0 10px 30px rgba(67,56,202,0.18);
 }
 
@@ -109,25 +98,17 @@ st.markdown("""
 
 .badge {
     display: inline-block;
-
     background: rgba(255,255,255,0.15);
     border: 1px solid rgba(255,255,255,0.3);
-
     color: #FFFFFF !important;
-
     padding: 8px 16px;
     border-radius: 30px;
-
     font-size: 13px;
     font-weight: 600;
-
     margin: 4px;
 }
 
-/* =====================================================
-   SECTION HEADINGS
-   ===================================================== */
-
+/* SECTION HEADINGS */
 .section-title {
     color: #312E81 !important;
     font-size: 21px;
@@ -135,14 +116,10 @@ st.markdown("""
     margin: 18px 0 14px 0;
 }
 
-/* =====================================================
-   IMAGE UPLOAD AREA
-   ===================================================== */
-
+/* IMAGE UPLOAD */
 [data-testid="stFileUploader"] {
     background: #FFFFFF;
     padding: 15px;
-
     border: 2px dashed #818CF8;
     border-radius: 17px;
 }
@@ -153,7 +130,6 @@ st.markdown("""
     border-radius: 12px;
 }
 
-/* Upload labels and instructions */
 [data-testid="stFileUploader"] label,
 [data-testid="stFileUploader"] label p,
 [data-testid="stFileUploader"] section,
@@ -163,45 +139,29 @@ st.markdown("""
     color: #111827 !important;
 }
 
-/* Upload button */
 [data-testid="stFileUploader"] button {
     color: #FFFFFF !important;
     background: #312E81 !important;
     border: none;
 }
 
-/* Uploaded file name */
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFileName"] {
-    color: #111827 !important;
-}
-
-/* =====================================================
-   IMAGE PREVIEW
-   ===================================================== */
-
+/* IMAGE PREVIEW */
 [data-testid="stImage"] img {
     border-radius: 18px;
     border: 1px solid #E5E7F3;
 }
 
-/* =====================================================
-   MAIN PREDICTION CARD
-   ===================================================== */
-
+/* MAIN PREDICTION CARD */
 .result-card {
     background: linear-gradient(
         135deg,
         #312E81,
         #6D28D9
     );
-
     padding: 30px 20px;
     border-radius: 20px;
-
     text-align: center;
-
     box-shadow: 0 8px 22px rgba(109,40,217,0.18);
-
     margin-bottom: 22px;
 }
 
@@ -232,18 +192,12 @@ st.markdown("""
     margin-bottom: 5px;
 }
 
-/* =====================================================
-   TOP 5 PREDICTION BARS
-   ===================================================== */
-
+/* TOP 5 PREDICTIONS */
 .prediction-row {
     background: #FFFFFF;
-
     padding: 16px;
-
     border: 1px solid #E5E7F3;
     border-radius: 14px;
-
     margin-bottom: 13px;
 }
 
@@ -252,22 +206,21 @@ st.markdown("""
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-
-    color: #312E81 !important;
-
     font-size: 14px;
     font-weight: 700;
-
     margin-bottom: 10px;
 }
 
-.prediction-name {
+.prediction-name,
+.prediction-percentage {
     color: #312E81 !important;
+}
+
+.prediction-name {
     overflow-wrap: anywhere;
 }
 
 .prediction-percentage {
-    color: #312E81 !important;
     white-space: nowrap;
 }
 
@@ -280,28 +233,20 @@ st.markdown("""
 
 .progress-fill {
     height: 100%;
-
     background: linear-gradient(
         90deg,
         #6366F1,
         #A78BFA
     );
-
     border-radius: 20px;
 }
 
-/* =====================================================
-   INFORMATION CARD
-   ===================================================== */
-
+/* INFORMATION CARD */
 .info-card {
     background: #FFFFFF;
-
     padding: 17px;
-
     border-radius: 15px;
     border: 1px solid #E5E7F3;
-
     margin-top: 12px;
 }
 
@@ -311,58 +256,26 @@ st.markdown("""
     margin: 5px 0;
 }
 
-/* =====================================================
-   CHART SECTION
-   ===================================================== */
-
+/* CHART AND TABLE */
 .chart-card {
     background: #FFFFFF;
-
     border: 1px solid #E5E7F3;
     border-radius: 18px;
-
     padding: 20px;
 }
 
-/* Chart headings */
-[data-testid="stMarkdownContainer"] strong {
-    color: #111827 !important;
-}
-
-/* Chart axis labels and numbers */
-[data-testid="stVegaLiteChart"] svg text,
-[data-testid="stVegaLiteChart"] text {
-    fill: #111827 !important;
-    color: #111827 !important;
-}
-
-/* Chart background */
+/* CHART CONTAINER */
 [data-testid="stVegaLiteChart"] {
     background: #FFFFFF !important;
-}
-
-/* =====================================================
-   DATAFRAME / TABLE
-   ===================================================== */
-
-[data-testid="stDataFrame"] {
-    border: 1px solid #E5E7F3;
     border-radius: 12px;
-    overflow: hidden;
 }
 
-/* =====================================================
-   EMPTY STATE
-   ===================================================== */
-
+/* EMPTY STATE */
 .empty-card {
     background: #FFFFFF;
-
     border: 1px solid #E5E7F3;
     border-radius: 22px;
-
     padding: 45px 20px;
-
     text-align: center;
     margin-top: 20px;
 }
@@ -382,18 +295,12 @@ st.markdown("""
     font-size: 15px;
 }
 
-/* =====================================================
-   FOOTER
-   ===================================================== */
-
+/* FOOTER */
 .footer {
     text-align: center;
-
     color: #64748B !important;
-
     font-size: 13px;
     padding: 30px 0 10px 0;
-
     border-top: 1px solid #E5E7F3;
     margin-top: 35px;
 }
@@ -402,10 +309,7 @@ st.markdown("""
     color: #64748B !important;
 }
 
-/* =====================================================
-   STREAMLIT BUTTONS AND INPUTS
-   ===================================================== */
-
+/* BUTTONS */
 .stButton button {
     color: #FFFFFF !important;
     background: #4338CA !important;
@@ -492,7 +396,7 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Image preprocessing
+    # Preprocess image
     input_tensor = preprocess(image)
 
     input_batch = input_tensor.unsqueeze(0).to(DEVICE)
@@ -617,7 +521,6 @@ if uploaded_file is not None:
 
         medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"]
 
-
         # Display Top 5 predictions
         for medal, row in zip(
             medals,
@@ -653,81 +556,154 @@ if uploaded_file is not None:
             """)
 
 
-   
-# -----------------------------------------------------
-# PROBABILITY CHART - CUSTOM WHITE THEME
-# -----------------------------------------------------
+    # =====================================================
+    # STEP 10: PREDICTION ANALYSIS
+    # =====================================================
+    st.divider()
 
-chart_df = df.copy()
+    st.html("""
+    <div class="section-title">
+        📈 Prediction Analysis
+    </div>
+    """)
 
-chart = (
-    alt.Chart(chart_df)
-    .mark_bar(
-        color="#6366F1",
-        cornerRadiusTopLeft=6,
-        cornerRadiusTopRight=6
+    chart_col, table_col = st.columns(
+        [1.2, 0.8],
+        gap="large"
     )
-    .encode(
-        x=alt.X(
-            "Class:N",
-            sort="-y",
-            title="Predicted Class",
-            axis=alt.Axis(
+
+
+    # -----------------------------------------------------
+    # LEFT: PROBABILITY CHART
+    # -----------------------------------------------------
+    with chart_col:
+
+        st.markdown("**📊 Probability Distribution**")
+
+        # Prepare chart data
+        chart_df = df.copy()
+
+        # Create custom Altair chart
+        chart = (
+            alt.Chart(chart_df)
+            .mark_bar(
+                color="#6366F1",
+                cornerRadiusTopLeft=6,
+                cornerRadiusTopRight=6
+            )
+            .encode(
+
+                x=alt.X(
+                    "Class:N",
+                    sort="-y",
+                    title="Predicted Class",
+                    axis=alt.Axis(
+                        labelColor="#111827",
+                        titleColor="#111827",
+                        labelAngle=-25,
+                        labelFontSize=11,
+                        titleFontSize=13,
+                        domainColor="#CBD5E1",
+                        tickColor="#CBD5E1",
+                        labelLimit=180
+                    )
+                ),
+
+                y=alt.Y(
+                    "Probability:Q",
+                    title="Probability",
+                    scale=alt.Scale(
+                        domain=[0, 1]
+                    ),
+                    axis=alt.Axis(
+                        format=".0%",
+                        labelColor="#111827",
+                        titleColor="#111827",
+                        labelFontSize=11,
+                        titleFontSize=13,
+                        gridColor="#E5E7EB",
+                        domainColor="#CBD5E1"
+                    )
+                ),
+
+                tooltip=[
+                    alt.Tooltip(
+                        "Class:N",
+                        title="Predicted Class"
+                    ),
+                    alt.Tooltip(
+                        "Probability:Q",
+                        title="Probability",
+                        format=".2%"
+                    )
+                ]
+            )
+            .properties(
+                height=350,
+                background="#FFFFFF"
+            )
+            .configure(
+                background="#FFFFFF",
+                font="Arial"
+            )
+            .configure_view(
+                stroke=None
+            )
+            .configure_axis(
+                labelFont="Arial",
+                titleFont="Arial",
                 labelColor="#111827",
-                titleColor="#111827",
-                labelAngle=-25,
-                labelFontSize=11,
-                titleFontSize=13,
-                domainColor="#CBD5E1",
-                tickColor="#CBD5E1"
+                titleColor="#111827"
             )
-        ),
-
-        y=alt.Y(
-            "Probability:Q",
-            title="Probability",
-            axis=alt.Axis(
-                format=".0%",
-                labelColor="#111827",
-                titleColor="#111827",
-                labelFontSize=11,
-                titleFontSize=13,
-                gridColor="#E5E7EB",
-                domainColor="#CBD5E1"
-            )
-        ),
-
-        tooltip=[
-            alt.Tooltip("Class:N", title="Predicted Class"),
-            alt.Tooltip(
-                "Probability:Q",
-                title="Probability",
-                format=".2%"
-            )
-        ]
-    )
-    .properties(
-        height=350,
-        background="#FFFFFF"
-    )
-    .configure(
-        background="#FFFFFF",
-        view=alt.ViewConfig(
-            stroke=None
         )
-    )
-    .configure_axis(
-        labelFont="Arial",
-        titleFont="Arial"
-    )
-)
 
-st.altair_chart(
-    chart,
-    use_container_width=True,
-    theme=None
-)
+        # Display chart
+        st.altair_chart(
+            chart,
+            use_container_width=True,
+            theme=None
+        )
 
+
+    # -----------------------------------------------------
+    # RIGHT: DETAILED RESULTS TABLE
+    # -----------------------------------------------------
+    with table_col:
+
+        st.markdown("**📋 Detailed Results**")
+
+        display_df = df.copy()
+
+        display_df["Probability"] = (
+            display_df["Probability"].apply(
+                lambda x: f"{x:.2%}"
+            )
+        )
+
+        styled_df = (
+            display_df.style
+            .set_properties(**{
+                "color": "#111827",
+                "background-color": "#FFFFFF",
+                "border-color": "#E5E7F3"
+            })
+            .set_table_styles([
+                {
+                    "selector": "th",
+                    "props": [
+                        ("color", "#111827"),
+                        ("background-color", "#EEF0FF"),
+                        ("font-weight", "bold")
+                    ]
+                }
+            ])
+        )
+
+        st.dataframe(
+            styled_df,
+            hide_index=True,
+            width="stretch"
+        )
 
 
     # =====================================================
