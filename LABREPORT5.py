@@ -42,10 +42,13 @@ DEVICE = torch.device("cpu")
 st.markdown("""
 <style>
 
-/* ---------------- MAIN PAGE ---------------- */
+/* =====================================================
+   MAIN PAGE - BLACK DEFAULT TEXT
+   ===================================================== */
 
 .stApp {
     background: #F5F5FC;
+    color: #111827 !important;
 }
 
 .block-container {
@@ -54,7 +57,26 @@ st.markdown("""
     padding-bottom: 2rem;
 }
 
-/* ---------------- HEADER ---------------- */
+/* Force normal Streamlit text to black */
+.stApp p,
+.stApp label,
+.stApp small,
+.stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stMarkdownContainer"] strong,
+.stApp [data-testid="stMarkdownContainer"] span,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4,
+.stApp h5,
+.stApp h6 {
+    color: #111827 !important;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
 
 .hero {
     background: linear-gradient(
@@ -63,10 +85,12 @@ st.markdown("""
         #4338CA,
         #7C3AED
     );
+
     padding: 40px 25px;
     border-radius: 24px;
     text-align: center;
     margin-bottom: 30px;
+
     box-shadow: 0 10px 30px rgba(67,56,202,0.18);
 }
 
@@ -85,17 +109,24 @@ st.markdown("""
 
 .badge {
     display: inline-block;
+
     background: rgba(255,255,255,0.15);
     border: 1px solid rgba(255,255,255,0.3);
+
     color: #FFFFFF !important;
+
     padding: 8px 16px;
     border-radius: 30px;
+
     font-size: 13px;
     font-weight: 600;
+
     margin: 4px;
 }
 
-/* ---------------- SECTION HEADINGS ---------------- */
+/* =====================================================
+   SECTION HEADINGS
+   ===================================================== */
 
 .section-title {
     color: #312E81 !important;
@@ -104,33 +135,58 @@ st.markdown("""
     margin: 18px 0 14px 0;
 }
 
-/* ---------------- UPLOAD BOX ---------------- */
+/* =====================================================
+   IMAGE UPLOAD AREA
+   ===================================================== */
 
 [data-testid="stFileUploader"] {
     background: #FFFFFF;
     padding: 15px;
+
     border: 2px dashed #818CF8;
     border-radius: 17px;
 }
 
 [data-testid="stFileUploader"] section {
-    background: #EEF0FF;
+    background: #EEF0FF !important;
     border: none;
     border-radius: 12px;
 }
 
-[data-testid="stFileUploader"] section * {
-    color: #312E81 !important;
+/* Upload labels and instructions */
+[data-testid="stFileUploader"] label,
+[data-testid="stFileUploader"] label p,
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section span,
+[data-testid="stFileUploader"] section small,
+[data-testid="stFileUploader"] section div {
+    color: #111827 !important;
 }
 
-/* ---------------- IMAGE PREVIEW ---------------- */
+/* Upload button */
+[data-testid="stFileUploader"] button {
+    color: #FFFFFF !important;
+    background: #312E81 !important;
+    border: none;
+}
+
+/* Uploaded file name */
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFileName"] {
+    color: #111827 !important;
+}
+
+/* =====================================================
+   IMAGE PREVIEW
+   ===================================================== */
 
 [data-testid="stImage"] img {
     border-radius: 18px;
     border: 1px solid #E5E7F3;
 }
 
-/* ---------------- RESULT CARD ---------------- */
+/* =====================================================
+   MAIN PREDICTION CARD
+   ===================================================== */
 
 .result-card {
     background: linear-gradient(
@@ -138,11 +194,20 @@ st.markdown("""
         #312E81,
         #6D28D9
     );
+
     padding: 30px 20px;
     border-radius: 20px;
+
     text-align: center;
+
     box-shadow: 0 8px 22px rgba(109,40,217,0.18);
+
     margin-bottom: 22px;
+}
+
+.result-card,
+.result-card * {
+    color: #FFFFFF !important;
 }
 
 .result-label {
@@ -167,13 +232,18 @@ st.markdown("""
     margin-bottom: 5px;
 }
 
-/* ---------------- PREDICTION BARS ---------------- */
+/* =====================================================
+   TOP 5 PREDICTION BARS
+   ===================================================== */
 
 .prediction-row {
     background: #FFFFFF;
+
     padding: 16px;
+
     border: 1px solid #E5E7F3;
     border-radius: 14px;
+
     margin-bottom: 13px;
 }
 
@@ -182,17 +252,22 @@ st.markdown("""
     justify-content: space-between;
     align-items: center;
     gap: 10px;
+
     color: #312E81 !important;
+
     font-size: 14px;
     font-weight: 700;
+
     margin-bottom: 10px;
 }
 
 .prediction-name {
+    color: #312E81 !important;
     overflow-wrap: anywhere;
 }
 
 .prediction-percentage {
+    color: #312E81 !important;
     white-space: nowrap;
 }
 
@@ -205,37 +280,89 @@ st.markdown("""
 
 .progress-fill {
     height: 100%;
+
     background: linear-gradient(
         90deg,
         #6366F1,
         #A78BFA
     );
+
     border-radius: 20px;
 }
 
-/* ---------------- INFORMATION ---------------- */
+/* =====================================================
+   INFORMATION CARD
+   ===================================================== */
 
 .info-card {
     background: #FFFFFF;
+
     padding: 17px;
+
     border-radius: 15px;
     border: 1px solid #E5E7F3;
+
     margin-top: 12px;
 }
 
 .info-text {
-    color: #64748B !important;
+    color: #475569 !important;
     font-size: 13px;
     margin: 5px 0;
 }
 
-/* ---------------- EMPTY STATE ---------------- */
+/* =====================================================
+   CHART SECTION
+   ===================================================== */
+
+.chart-card {
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7F3;
+    border-radius: 18px;
+
+    padding: 20px;
+}
+
+/* Chart headings */
+[data-testid="stMarkdownContainer"] strong {
+    color: #111827 !important;
+}
+
+/* Chart axis labels and numbers */
+[data-testid="stVegaLiteChart"] svg text,
+[data-testid="stVegaLiteChart"] text {
+    fill: #111827 !important;
+    color: #111827 !important;
+}
+
+/* Chart background */
+[data-testid="stVegaLiteChart"] {
+    background: #FFFFFF !important;
+}
+
+/* =====================================================
+   DATAFRAME / TABLE
+   ===================================================== */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #E5E7F3;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* =====================================================
+   EMPTY STATE
+   ===================================================== */
 
 .empty-card {
     background: #FFFFFF;
+
     border: 1px solid #E5E7F3;
     border-radius: 22px;
+
     padding: 45px 20px;
+
     text-align: center;
     margin-top: 20px;
 }
@@ -251,38 +378,37 @@ st.markdown("""
 }
 
 .empty-description {
-    color: #64748B !important;
+    color: #475569 !important;
     font-size: 15px;
 }
 
-/* ---------------- CHART AND TABLE ---------------- */
-
-.chart-card {
-    background: #FFFFFF;
-    border: 1px solid #E5E7F3;
-    border-radius: 18px;
-    padding: 20px;
-}
-
-div[data-testid="stDataFrame"] {
-    border: 1px solid #E5E7F3;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-/* ---------------- FOOTER ---------------- */
+/* =====================================================
+   FOOTER
+   ===================================================== */
 
 .footer {
     text-align: center;
-    color: #94A3B8 !important;
+
+    color: #64748B !important;
+
     font-size: 13px;
     padding: 30px 0 10px 0;
+
     border-top: 1px solid #E5E7F3;
     margin-top: 35px;
 }
 
 .footer p {
-    color: #94A3B8 !important;
+    color: #64748B !important;
+}
+
+/* =====================================================
+   STREAMLIT BUTTONS AND INPUTS
+   ===================================================== */
+
+.stButton button {
+    color: #FFFFFF !important;
+    background: #4338CA !important;
 }
 
 </style>
@@ -366,12 +492,12 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Preprocess image
+    # Image preprocessing
     input_tensor = preprocess(image)
 
     input_batch = input_tensor.unsqueeze(0).to(DEVICE)
 
-    # Run prediction
+    # Run model inference
     with st.spinner("🔍 VisionAI is analysing your image..."):
 
         with torch.no_grad():
@@ -401,7 +527,7 @@ if uploaded_file is not None:
 
 
     # =====================================================
-    # STEP 9: IMAGE PREVIEW AND MAIN PREDICTION
+    # STEP 9: IMAGE PREVIEW AND PREDICTION RESULT
     # =====================================================
 
     left_col, right_col = st.columns(
@@ -409,7 +535,10 @@ if uploaded_file is not None:
         gap="large"
     )
 
-    # ---------------- LEFT COLUMN ----------------
+
+    # -----------------------------------------------------
+    # LEFT COLUMN: IMAGE PREVIEW
+    # -----------------------------------------------------
     with left_col:
 
         st.html("""
@@ -444,7 +573,9 @@ if uploaded_file is not None:
         """)
 
 
-    # ---------------- RIGHT COLUMN ----------------
+    # -----------------------------------------------------
+    # RIGHT COLUMN: AI PREDICTION
+    # -----------------------------------------------------
     with right_col:
 
         st.html("""
@@ -476,6 +607,7 @@ if uploaded_file is not None:
         </div>
         """)
 
+
         # Top 5 heading
         st.html("""
         <div class="section-title">
@@ -485,7 +617,8 @@ if uploaded_file is not None:
 
         medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"]
 
-        # Display each prediction
+
+        # Display Top 5 predictions
         for medal, row in zip(
             medals,
             df.itertuples(index=False)
@@ -536,13 +669,11 @@ if uploaded_file is not None:
         gap="large"
     )
 
-    # ---------------- PROBABILITY CHART ----------------
-    with chart_col:
 
-        st.markdown(
-            '<div class="chart-card">',
-            unsafe_allow_html=True
-        )
+    # -----------------------------------------------------
+    # LEFT: PROBABILITY CHART
+    # -----------------------------------------------------
+    with chart_col:
 
         st.markdown("**📊 Probability Distribution**")
 
@@ -554,16 +685,11 @@ if uploaded_file is not None:
             height=320
         )
 
-        st.markdown("</div>", unsafe_allow_html=True)
 
-
-    # ---------------- PREDICTION TABLE ----------------
+    # -----------------------------------------------------
+    # RIGHT: DETAILED RESULTS TABLE
+    # -----------------------------------------------------
     with table_col:
-
-        st.markdown(
-            '<div class="chart-card">',
-            unsafe_allow_html=True
-        )
 
         st.markdown("**📋 Detailed Results**")
 
@@ -575,13 +701,31 @@ if uploaded_file is not None:
             )
         )
 
+        # Style table with black text and white background
+        styled_df = (
+            display_df.style
+            .set_properties(**{
+                "color": "#111827",
+                "background-color": "#FFFFFF",
+                "border-color": "#E5E7F3"
+            })
+            .set_table_styles([
+                {
+                    "selector": "th",
+                    "props": [
+                        ("color", "#111827"),
+                        ("background-color", "#EEF0FF"),
+                        ("font-weight", "bold")
+                    ]
+                }
+            ])
+        )
+
         st.dataframe(
-            display_df,
+            styled_df,
             hide_index=True,
             width="stretch"
         )
-
-        st.markdown("</div>", unsafe_allow_html=True)
 
 
     # =====================================================
