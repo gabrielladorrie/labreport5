@@ -653,79 +653,81 @@ if uploaded_file is not None:
             """)
 
 
-    # =====================================================
-    # STEP 10: PREDICTION ANALYSIS
-    # =====================================================
-    st.divider()
+   
+# -----------------------------------------------------
+# PROBABILITY CHART - CUSTOM WHITE THEME
+# -----------------------------------------------------
 
-    st.html("""
-    <div class="section-title">
-        📈 Prediction Analysis
-    </div>
-    """)
+chart_df = df.copy()
 
-    chart_col, table_col = st.columns(
-        [1.2, 0.8],
-        gap="large"
+chart = (
+    alt.Chart(chart_df)
+    .mark_bar(
+        color="#6366F1",
+        cornerRadiusTopLeft=6,
+        cornerRadiusTopRight=6
     )
-
-
-    # -----------------------------------------------------
-    # LEFT: PROBABILITY CHART
-    # -----------------------------------------------------
-    with chart_col:
-
-        st.markdown("**📊 Probability Distribution**")
-
-        chart_data = df.set_index("Class")["Probability"]
-
-        st.bar_chart(
-            chart_data,
-            color="#6366F1",
-            height=320
-        )
-
-
-    # -----------------------------------------------------
-    # RIGHT: DETAILED RESULTS TABLE
-    # -----------------------------------------------------
-    with table_col:
-
-        st.markdown("**📋 Detailed Results**")
-
-        display_df = df.copy()
-
-        display_df["Probability"] = (
-            display_df["Probability"].apply(
-                lambda x: f"{x:.2%}"
+    .encode(
+        x=alt.X(
+            "Class:N",
+            sort="-y",
+            title="Predicted Class",
+            axis=alt.Axis(
+                labelColor="#111827",
+                titleColor="#111827",
+                labelAngle=-25,
+                labelFontSize=11,
+                titleFontSize=13,
+                domainColor="#CBD5E1",
+                tickColor="#CBD5E1"
             )
-        )
+        ),
 
-        # Style table with black text and white background
-        styled_df = (
-            display_df.style
-            .set_properties(**{
-                "color": "#111827",
-                "background-color": "#FFFFFF",
-                "border-color": "#E5E7F3"
-            })
-            .set_table_styles([
-                {
-                    "selector": "th",
-                    "props": [
-                        ("color", "#111827"),
-                        ("background-color", "#EEF0FF"),
-                        ("font-weight", "bold")
-                    ]
-                }
-            ])
-        )
+        y=alt.Y(
+            "Probability:Q",
+            title="Probability",
+            axis=alt.Axis(
+                format=".0%",
+                labelColor="#111827",
+                titleColor="#111827",
+                labelFontSize=11,
+                titleFontSize=13,
+                gridColor="#E5E7EB",
+                domainColor="#CBD5E1"
+            )
+        ),
 
-        st.dataframe(
-            styled_df,
-            hide_index=True,
-            width="stretch"
+        tooltip=[
+            alt.Tooltip("Class:N", title="Predicted Class"),
+            alt.Tooltip(
+                "Probability:Q",
+                title="Probability",
+                format=".2%"
+            )
+        ]
+    )
+    .properties(
+        height=350,
+        background="#FFFFFF"
+    )
+    .configure(
+        background="#FFFFFF",
+        view=alt.ViewConfig(
+            stroke=None
         )
+    )
+    .configure_axis(
+        labelFont="Arial",
+        titleFont="Arial"
+    )
+)
+
+st.altair_chart(
+    chart,
+    use_container_width=True,
+    theme=None
+)
+
 
 
     # =====================================================
