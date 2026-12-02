@@ -1,9 +1,15 @@
 
 # =========================================================
-# WINDOWS FIX
+# VISIONAI - INTELLIGENT IMAGE CLASSIFICATION SYSTEM
+# ResNet18 + PyTorch + Streamlit
 # =========================================================
+
+# ---------------------------------------------------------
+# STEP 0: WINDOWS FIX
+# ---------------------------------------------------------
 import os
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+
 
 # =========================================================
 # STEP 1: IMPORT LIBRARIES
@@ -16,176 +22,267 @@ from PIL import Image
 import pandas as pd
 from html import escape
 
+
 # =========================================================
 # STEP 2: PAGE CONFIGURATION
 # =========================================================
 st.set_page_config(
     page_title="VisionAI | Image Classifier",
     page_icon="🔮",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
 DEVICE = torch.device("cpu")
 
+
 # =========================================================
-# STEP 3: CUSTOM CSS
+# STEP 3: CUSTOM CSS STYLING
 # =========================================================
 st.markdown("""
 <style>
 
-/* Main background */
+/* ---------------- MAIN PAGE ---------------- */
+
 .stApp {
     background: #F5F5FC;
 }
 
-/* Remove default top space */
 .block-container {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
     max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
 }
 
-/* Main heading */
+/* ---------------- HEADER ---------------- */
+
 .hero {
-    background: linear-gradient(120deg, #172554, #4338CA, #7C3AED);
-    padding: 42px 35px;
-    border-radius: 25px;
+    background: linear-gradient(
+        120deg,
+        #172554,
+        #4338CA,
+        #7C3AED
+    );
+    padding: 40px 25px;
+    border-radius: 24px;
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
     box-shadow: 0 10px 30px rgba(67,56,202,0.18);
 }
 
 .hero h1 {
-    color: white !important;
-    font-size: 42px;
+    color: #FFFFFF !important;
+    font-size: 43px;
     font-weight: 800;
-    margin-bottom: 8px;
+    margin: 0 0 10px 0;
 }
 
 .hero p {
     color: #E0E7FF !important;
-    font-size: 17px;
-    margin-bottom: 18px;
+    font-size: 16px;
+    line-height: 1.7;
 }
 
-/* Model badges */
 .badge {
     display: inline-block;
     background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.25);
-    color: white !important;
-    padding: 7px 15px;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #FFFFFF !important;
+    padding: 8px 16px;
     border-radius: 30px;
     font-size: 13px;
     font-weight: 600;
     margin: 4px;
 }
 
-/* Section headings */
+/* ---------------- SECTION HEADINGS ---------------- */
+
 .section-title {
-    color: #172554 !important;
+    color: #312E81 !important;
     font-size: 21px;
     font-weight: 750;
-    margin: 15px 0;
+    margin: 18px 0 14px 0;
 }
 
-/* Cards */
-.custom-card {
-    background: white;
-    padding: 23px;
-    border-radius: 20px;
-    border: 1px solid #E5E7F3;
-    box-shadow: 0 5px 18px rgba(31,41,55,0.05);
-    margin-bottom: 18px;
+/* ---------------- UPLOAD BOX ---------------- */
+
+[data-testid="stFileUploader"] {
+    background: #FFFFFF;
+    padding: 15px;
+    border: 2px dashed #818CF8;
+    border-radius: 17px;
 }
 
-/* Upload area */
 [data-testid="stFileUploader"] section {
     background: #EEF0FF;
-    border: 2px dashed #818CF8;
-    border-radius: 18px;
-    padding: 15px;
+    border: none;
+    border-radius: 12px;
 }
 
 [data-testid="stFileUploader"] section * {
     color: #312E81 !important;
 }
 
-/* Image */
+/* ---------------- IMAGE PREVIEW ---------------- */
+
 [data-testid="stImage"] img {
-    border-radius: 15px;
+    border-radius: 18px;
+    border: 1px solid #E5E7F3;
 }
 
-/* Prediction card */
+/* ---------------- RESULT CARD ---------------- */
+
 .result-card {
-    background: linear-gradient(135deg, #312E81, #6D28D9);
-    padding: 28px;
+    background: linear-gradient(
+        135deg,
+        #312E81,
+        #6D28D9
+    );
+    padding: 30px 20px;
     border-radius: 20px;
-    color: white !important;
     text-align: center;
-    margin-bottom: 20px;
-}
-
-.result-card * {
-    color: white !important;
+    box-shadow: 0 8px 22px rgba(109,40,217,0.18);
+    margin-bottom: 22px;
 }
 
 .result-label {
-    font-size: 14px;
-    opacity: 0.85;
-    font-weight: 600;
+    color: #DDD6FE !important;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 .result-name {
+    color: #FFFFFF !important;
     font-size: 30px;
     font-weight: 800;
-    margin: 12px 0;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
 }
 
 .result-confidence {
-    font-size: 23px;
-    font-weight: 700;
+    color: #FFFFFF !important;
+    font-size: 35px;
+    font-weight: 800;
+    margin-bottom: 5px;
 }
 
-/* Prediction bars */
+/* ---------------- PREDICTION BARS ---------------- */
+
 .prediction-row {
-    margin: 17px 0;
+    background: #FFFFFF;
+    padding: 16px;
+    border: 1px solid #E5E7F3;
+    border-radius: 14px;
+    margin-bottom: 13px;
 }
 
 .prediction-header {
     display: flex;
     justify-content: space-between;
-    color: #312E81;
+    align-items: center;
+    gap: 10px;
+    color: #312E81 !important;
     font-size: 14px;
-    font-weight: 650;
-    margin-bottom: 7px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.prediction-name {
+    overflow-wrap: anywhere;
+}
+
+.prediction-percentage {
+    white-space: nowrap;
 }
 
 .progress-bg {
-    height: 12px;
+    height: 11px;
     background: #E9E7F7;
     border-radius: 20px;
     overflow: hidden;
 }
 
 .progress-fill {
-    height: 12px;
-    background: linear-gradient(90deg, #6366F1, #A78BFA);
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #6366F1,
+        #A78BFA
+    );
     border-radius: 20px;
 }
 
-/* Info text */
+/* ---------------- INFORMATION ---------------- */
+
+.info-card {
+    background: #FFFFFF;
+    padding: 17px;
+    border-radius: 15px;
+    border: 1px solid #E5E7F3;
+    margin-top: 12px;
+}
+
 .info-text {
     color: #64748B !important;
     font-size: 13px;
+    margin: 5px 0;
 }
 
-/* Footer */
+/* ---------------- EMPTY STATE ---------------- */
+
+.empty-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7F3;
+    border-radius: 22px;
+    padding: 45px 20px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.empty-icon {
+    font-size: 55px;
+}
+
+.empty-title {
+    color: #312E81 !important;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.empty-description {
+    color: #64748B !important;
+    font-size: 15px;
+}
+
+/* ---------------- CHART AND TABLE ---------------- */
+
+.chart-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7F3;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid #E5E7F3;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ---------------- FOOTER ---------------- */
+
 .footer {
     text-align: center;
-    color: #94A3B8;
+    color: #94A3B8 !important;
     font-size: 13px;
-    padding: 25px 0;
+    padding: 30px 0 10px 0;
+    border-top: 1px solid #E5E7F3;
+    margin-top: 35px;
+}
+
+.footer p {
+    color: #94A3B8 !important;
 }
 
 </style>
@@ -193,7 +290,7 @@ st.markdown("""
 
 
 # =========================================================
-# STEP 4: LOAD PRETRAINED RESNET18
+# STEP 4: LOAD PRETRAINED RESNET18 MODEL
 # =========================================================
 @st.cache_resource
 def load_model():
@@ -209,7 +306,8 @@ def load_model():
     return model, weights
 
 
-with st.spinner("Loading AI model..."):
+with st.spinner("🔄 Loading VisionAI model..."):
+
     model, weights = load_model()
 
 
@@ -222,9 +320,9 @@ class_names = weights.meta["categories"]
 
 
 # =========================================================
-# STEP 6: HEADER
+# STEP 6: VISIONAI HEADER
 # =========================================================
-st.markdown("""
+st.html("""
 <div class="hero">
 
     <h1>🔮 VisionAI</h1>
@@ -242,24 +340,23 @@ st.markdown("""
     <span class="badge">💻 CPU Processing</span>
 
 </div>
-""", unsafe_allow_html=True)
+""")
 
 
 # =========================================================
 # STEP 7: IMAGE UPLOAD
 # =========================================================
-st.markdown(
-    '<div class="section-title">📤 Upload Your Image</div>',
-    unsafe_allow_html=True
+st.html("""
+<div class="section-title">
+    📤 Upload Your Image
+</div>
+""")
+
+uploaded_file = st.file_uploader(
+    "Choose an image to analyse",
+    type=["jpg", "jpeg", "png"],
+    help="Supported formats: JPG and PNG"
 )
-
-with st.container():
-
-    uploaded_file = st.file_uploader(
-        "Choose an image to analyse",
-        type=["jpg", "jpeg", "png"],
-        help="Supported formats: JPG and PNG"
-    )
 
 
 # =========================================================
@@ -269,11 +366,13 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
+    # Preprocess image
     input_tensor = preprocess(image)
 
     input_batch = input_tensor.unsqueeze(0).to(DEVICE)
 
-    with st.spinner("🔍 AI is analysing your image..."):
+    # Run prediction
+    with st.spinner("🔍 VisionAI is analysing your image..."):
 
         with torch.no_grad():
 
@@ -282,10 +381,11 @@ if uploaded_file is not None:
             probabilities = F.softmax(outputs[0], dim=0)
 
             top5_prob, top5_idx = torch.topk(
-                probabilities, 5
+                probabilities,
+                5
             )
 
-    # Create results dataframe
+    # Create prediction dataframe
     df = pd.DataFrame({
 
         "Class": [
@@ -299,169 +399,178 @@ if uploaded_file is not None:
 
     best = df.iloc[0]
 
-    # =====================================================
-    # STEP 9: TWO-COLUMN DASHBOARD
-    # =====================================================
-    left, right = st.columns([1, 1.15], gap="large")
 
-    # -----------------------------------------------------
-    # LEFT: IMAGE PREVIEW
-    # -----------------------------------------------------
-    with left:
+    # =====================================================
+    # STEP 9: IMAGE PREVIEW AND MAIN PREDICTION
+    # =====================================================
 
-        st.markdown(
-            '<div class="section-title">🖼️ Image Preview</div>',
-            unsafe_allow_html=True
+    left_col, right_col = st.columns(
+        [1, 1.15],
+        gap="large"
+    )
+
+    # ---------------- LEFT COLUMN ----------------
+    with left_col:
+
+        st.html("""
+        <div class="section-title">
+            🖼️ Image Preview
+        </div>
+        """)
+
+        st.image(
+            image,
+            caption="Your Uploaded Image 📸",
+            width="stretch"
         )
 
-        with st.container():
+        st.html(f"""
+        <div class="info-card">
 
-            st.image(
-                image,
-                caption="Uploaded Image",
-                width="stretch"
-            )
+            <p class="info-text">
+                📁 <b>File:</b> {escape(uploaded_file.name)}
+            </p>
 
-            st.markdown(
-                f"""
-                <p class="info-text">
-                    📁 File: {escape(uploaded_file.name)}
-                </p>
-                <p class="info-text">
-                    📐 Image size: {image.width} × {image.height}
-                </p>
-                """,
-                unsafe_allow_html=True
-            )
+            <p class="info-text">
+                📐 <b>Image size:</b>
+                {image.width} × {image.height}
+            </p>
 
-    # -----------------------------------------------------
-    # RIGHT: PREDICTION RESULT
-    # -----------------------------------------------------
-    with right:
+            <p class="info-text">
+                💻 <b>Processing:</b> CPU
+            </p>
 
-        st.markdown(
-            '<div class="section-title">🎯 AI Prediction Result</div>',
-            unsafe_allow_html=True
-        )
+        </div>
+        """)
 
-        st.markdown(
-            f"""
-            <div class="result-card">
 
-                <div class="result-label">
-                    🏆 MOST LIKELY PREDICTION
-                </div>
+    # ---------------- RIGHT COLUMN ----------------
+    with right_col:
 
-                <div class="result-name">
-                    {escape(best['Class'])}
-                </div>
+        st.html("""
+        <div class="section-title">
+            🎯 AI Prediction Result
+        </div>
+        """)
 
-                <div class="result-confidence">
-                    {best['Probability']:.2%}
-                </div>
+        # Main prediction card
+        st.html(f"""
+        <div class="result-card">
 
-                <div class="result-label">
-                    Prediction Confidence
-                </div>
-
+            <div class="result-label">
+                🏆 MOST LIKELY PREDICTION
             </div>
-            """,
-            unsafe_allow_html=True
-        )
 
-        # Top 5 predictions
-        st.markdown(
-            '<div class="section-title">📊 Top 5 Predictions</div>',
-            unsafe_allow_html=True
-        )
+            <div class="result-name">
+                {escape(best['Class'])}
+            </div>
+
+            <div class="result-confidence">
+                {best['Probability']:.2%}
+            </div>
+
+            <div class="result-label">
+                PREDICTION CONFIDENCE
+            </div>
+
+        </div>
+        """)
+
+        # Top 5 heading
+        st.html("""
+        <div class="section-title">
+            📊 Top 5 Predictions
+        </div>
+        """)
 
         medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"]
 
+        # Display each prediction
         for medal, row in zip(
-            medals, df.itertuples(index=False)
+            medals,
+            df.itertuples(index=False)
         ):
 
             pct = row.Probability * 100
 
-            st.markdown(
-                f"""
-                <div class="prediction-row">
+            st.html(f"""
+            <div class="prediction-row">
 
-                    <div class="prediction-header">
+                <div class="prediction-header">
 
-                        <span>
-                            {medal} {escape(row.Class)}
-                        </span>
+                    <span class="prediction-name">
+                        {medal} {escape(row.Class)}
+                    </span>
 
-                        <span>
-                            {pct:.2f}%
-                        </span>
+                    <span class="prediction-percentage">
+                        {pct:.2f}%
+                    </span>
 
-                    </div>
+                </div>
 
-                    <div class="progress-bg">
+                <div class="progress-bg">
 
-                        <div class="progress-fill"
-                             style="width:{pct:.2f}%">
-                        </div>
-
+                    <div class="progress-fill"
+                         style="width:{pct:.2f}%">
                     </div>
 
                 </div>
-                """,
-                unsafe_allow_html=True
-            )
+
+            </div>
+            """)
 
 
     # =====================================================
-    # STEP 10: PROBABILITY CHART
+    # STEP 10: PREDICTION ANALYSIS
     # =====================================================
-    st.markdown("---")
+    st.divider()
 
-    st.markdown(
-        '<div class="section-title">📈 Prediction Analysis</div>',
-        unsafe_allow_html=True
-    )
+    st.html("""
+    <div class="section-title">
+        📈 Prediction Analysis
+    </div>
+    """)
 
     chart_col, table_col = st.columns(
         [1.2, 0.8],
         gap="large"
     )
 
+    # ---------------- PROBABILITY CHART ----------------
     with chart_col:
 
         st.markdown(
-            '<div class="custom-card">',
+            '<div class="chart-card">',
             unsafe_allow_html=True
         )
 
-        st.markdown("**Probability Distribution**")
+        st.markdown("**📊 Probability Distribution**")
 
         chart_data = df.set_index("Class")["Probability"]
 
         st.bar_chart(
             chart_data,
-            color="#6366F1"
+            color="#6366F1",
+            height=320
         )
 
-        st.markdown(
-            '</div>',
-            unsafe_allow_html=True
-        )
+        st.markdown("</div>", unsafe_allow_html=True)
 
+
+    # ---------------- PREDICTION TABLE ----------------
     with table_col:
 
         st.markdown(
-            '<div class="custom-card">',
+            '<div class="chart-card">',
             unsafe_allow_html=True
         )
 
-        st.markdown("**Detailed Results**")
+        st.markdown("**📋 Detailed Results**")
 
         display_df = df.copy()
 
         display_df["Probability"] = (
-            display_df["Probability"].map(
+            display_df["Probability"].apply(
                 lambda x: f"{x:.2%}"
             )
         )
@@ -472,44 +581,78 @@ if uploaded_file is not None:
             width="stretch"
         )
 
-        st.markdown(
-            '</div>',
-            unsafe_allow_html=True
-        )
+        st.markdown("</div>", unsafe_allow_html=True)
+
+
+    # =====================================================
+    # STEP 11: MODEL INFORMATION
+    # =====================================================
+    st.divider()
+
+    st.html("""
+    <div class="section-title">
+        🧠 About VisionAI
+    </div>
+
+    <div class="info-card">
+
+        <p class="info-text">
+            <b>Model:</b> ResNet18
+        </p>
+
+        <p class="info-text">
+            <b>Framework:</b> PyTorch
+        </p>
+
+        <p class="info-text">
+            <b>Dataset:</b> ImageNet
+        </p>
+
+        <p class="info-text">
+            <b>Classification categories:</b> 1,000
+        </p>
+
+        <p class="info-text">
+            <b>Processing device:</b> CPU
+        </p>
+
+    </div>
+    """)
 
 
 # =========================================================
-# STEP 11: EMPTY STATE
+# STEP 12: EMPTY STATE
 # =========================================================
 else:
 
-    st.markdown("""
-    <div class="custom-card"
-         style="text-align:center; padding:50px 20px;">
+    st.html("""
+    <div class="empty-card">
 
-        <div style="font-size:55px;">📸</div>
+        <div class="empty-icon">
+            📸
+        </div>
 
-        <h2 style="color:#312E81;">
+        <div class="empty-title">
             Ready to Recognise?
-        </h2>
+        </div>
 
-        <p style="color:#64748B;">
+        <p class="empty-description">
             Upload an image above to start your
             AI-powered image classification.
         </p>
 
-        <p style="color:#818CF8; font-size:13px;">
-            Supports JPG and PNG formats
+        <p class="info-text">
+            ✨ Supports JPG and PNG formats
         </p>
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 # =========================================================
-# STEP 12: FOOTER
+# STEP 13: FOOTER
 # =========================================================
-st.markdown("""
+st.html("""
 <div class="footer">
 
     <p>
@@ -520,5 +663,9 @@ st.markdown("""
         Artificial Intelligence Image Classification System
     </p>
 
+    <p>
+        Intelligent • Accurate • Efficient
+    </p>
+
 </div>
-""", unsafe_allow_html=True)
+""")
